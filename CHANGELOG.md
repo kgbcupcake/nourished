@@ -4,6 +4,22 @@
 
 ## [ Unreleased ]
 
+## [ 0.2.7-beta.5 ] - 2026-12-08
+
+### Fixed
+
+- The Nutritional Panel and its editor window drew their box glow from the hub's last-frame bounds, so the glow trailed the window while dragging or resizing. They now read the bounds the hub is about to draw at (`HubLiveBounds`, reflection on `HubPanel` until MariesLib exposes them).
+- `/nourished invalidatecache` (and the Command Center's Invalidate Cache button) now also clears MariesLib's persistent scan cache through `CacheAPI.invalidateAll()` in the `onCacheInvalidated` hook. Before, the rescan reused the stored results, so it didn't reclassify anything.
+- Food-group and tag-compatibility edits now update nutrient profiles. `MicroProfileResolver` gains `clearProfiles()` (drops resolved profiles, keeps the recipe index), called from `NourishedReloadHelper` and the context's `onCacheInvalidated` hook; before, foods kept their old group-derived nutrients until a nutrient-registry or datapack reload. Each cache drop bumps a new `MicroProfileResolver#generation()`, and `MicroTopFoods` rebuilds its Best Sources lists when it changes.
+- Placed foods (cake bites, modded pies) now take the deficiency saturation cut. `DeficiencyPenalties#cutSaturation` is split out of the item-use `Finish` handler and `PlaceableFoodHandler` calls it after firing the food trigger, using the saturation snapshot from before the bite. The cut also runs with Value-Only Application off or tracking unregistered; only the food trigger is gated on those now.
+
+### Changed
+
+- Split four oversized files under 350 lines, no behavior change: `NutrientRegistry` (950 → 304; loading in `NutrientLoader`, file IO/repair in `NutrientConfigIO`, bundled defaults and icon fallbacks in `NutrientDefaults`, value-registry sync in `NutrientValueSync`, labels/tooltips in `NutrientText`), `FoodScannerWidget` (714 → 333; datapack writing and full export in `FoodScannerExports`, list drawing in `FoodScannerListRenderer`, the row type and scan in `FoodScannerRow`, toasts in `FoodScannerToasts`), `RawFoodConfig` (572 → 332; JSON parsing in `RawFoodConfigParser`, defaults/readme/serialization in `RawFoodConfigWriter`) and `EffectCard` (522 → 284; expanded drawing in `EffectCardRenderer`, preview/save/id checks in `EffectCardActions`). Public APIs are unchanged; some shared fields became package-private.
+- Crash diagnosis through MariesLib 0.1.2-beta.3's `marie-diagnostics` (minimum MariesLib is now 0.1.2-beta.3). New `core/diagnostics/NourishedDiagnostics` registers a `nourished` profile first thing in the mod constructor (packages `dev.maire.nourished`, so Minecraft crashes with Nourished code in the stack get a companion report in `config/nourished/crash-reports/`) with two providers: `registries` (nutrient count/keys, effect count, compat entries) and `modules` (every module toggle plus activity modules). Caught failures are now also sent through `DiagnosticsAPI.reportFailure`: every config/override JSON load, save and parse failure (`configFile`, `CONFIGURATION`, with file name and action; absolute paths are cut to the file name), the nutrient export, tag audit and Food Scanner writes (`exportFile`, `DATA_PROCESSING`, warning), `AutoCompatDiscovery` (`COMPATIBILITY`), rejected `NourishedRegisterEvent` registrations (`REGISTRY`, each rejection in the context), malformed synced `deficiency` config (`NETWORK_SYNC`, warning) and missing bundled nutrient definitions (`DATA_LOADING`). The existing log lines are unchanged.
+
+## [ 0.2.7-beta.4 ] - 2026-11-15
+
 ### Added
 
 - Guide book redesign: the 7 old chapters are replaced by Getting Started (the only locked, guided path), Food, Nutrition, Activity, Gut Health, Progression and Advanced. Reference chapters have no unlock conditions, just parent lines, and mod compat entries are gated only on the mod being loaded. New `datagen/book/GuideEntry` / `GuideCategory` / `GuideColors` helpers (page builders, `hl`/`link`, shared parallax background, `under`/`after`). Existing entry classes moved into the new packages with their pages unchanged except where noted.
@@ -45,11 +61,6 @@
 
 ### Fixed
 
-- The Nutritional Panel and its editor window drew their box glow from the hub's last-frame bounds, so the glow trailed the window while dragging or resizing. They now read the bounds the hub is about to draw at (`HubLiveBounds`, reflection on `HubPanel` until MariesLib exposes them).
-
-- `/nourished invalidatecache` (and the Command Center's Invalidate Cache button) now also clears MariesLib's persistent scan cache through `CacheAPI.invalidateAll()` in the `onCacheInvalidated` hook. Before, the rescan reused the stored results, so it didn't reclassify anything.
-- Food-group and tag-compatibility edits now update nutrient profiles. `MicroProfileResolver` gains `clearProfiles()` (drops resolved profiles, keeps the recipe index), called from `NourishedReloadHelper` and the context's `onCacheInvalidated` hook; before, foods kept their old group-derived nutrients until a nutrient-registry or datapack reload. Each cache drop bumps a new `MicroProfileResolver#generation()`, and `MicroTopFoods` rebuilds its Best Sources lists when it changes.
-- Placed foods (cake bites, modded pies) now take the deficiency saturation cut. `DeficiencyPenalties#cutSaturation` is split out of the item-use `Finish` handler and `PlaceableFoodHandler` calls it after firing the food trigger, using the saturation snapshot from before the bite. The cut also runs with Value-Only Application off or tracking unregistered; only the food trigger is gated on those now.
 - The Sleep Bonus never did anything: `enableSleepBonus` was checked by MariesLib's `RestCycleListener`, but Nourished never registered a `SleepBonusEvaluator`. New `core/effect/SleepBonus` grants Regeneration I for 30 s on waking when every beneficial group is at or above 50%, as the config comment describes.
 - Guide book effects were wrong: the old Effects entry, the food group entries and Tips pages described per-group bonuses (armor toughness, XP gain, max health, etc.) that don't exist. They now match the bundled defaults: Health Boost I + Regeneration I with all groups above 75%, and Weakness / Slowness / Mining Fatigue / Unluck below 25% (Dairy has none), plus each group's milestone reward. Emergency Recovery no longer claims sleeping clears debt.
 - Guide pages with a lone `%` (Multiplayer Adventure's dungeon checklist, the food group intros) rendered as "Format error"; they're escaped properly now.
@@ -73,8 +84,6 @@
 
 ### Changed
 
-- Split four oversized files under 350 lines, no behavior change: `NutrientRegistry` (950 → 304; loading in `NutrientLoader`, file IO/repair in `NutrientConfigIO`, bundled defaults and icon fallbacks in `NutrientDefaults`, value-registry sync in `NutrientValueSync`, labels/tooltips in `NutrientText`), `FoodScannerWidget` (714 → 333; datapack writing and full export in `FoodScannerExports`, list drawing in `FoodScannerListRenderer`, the row type and scan in `FoodScannerRow`, toasts in `FoodScannerToasts`), `RawFoodConfig` (572 → 332; JSON parsing in `RawFoodConfigParser`, defaults/readme/serialization in `RawFoodConfigWriter`) and `EffectCard` (522 → 284; expanded drawing in `EffectCardRenderer`, preview/save/id checks in `EffectCardActions`). Public APIs are unchanged; some shared fields became package-private.
-- Crash diagnosis through MariesLib 0.1.2-beta.3's `marie-diagnostics` (minimum MariesLib is now 0.1.2-beta.3). New `core/diagnostics/NourishedDiagnostics` registers a `nourished` profile first thing in the mod constructor (packages `dev.maire.nourished`, so Minecraft crashes with Nourished code in the stack get a companion report in `config/nourished/crash-reports/`) with two providers: `registries` (nutrient count/keys, effect count, compat entries) and `modules` (every module toggle plus activity modules). Caught failures are now also sent through `DiagnosticsAPI.reportFailure`: every config/override JSON load, save and parse failure (`configFile`, `CONFIGURATION`, with file name and action; absolute paths are cut to the file name), the nutrient export, tag audit and Food Scanner writes (`exportFile`, `DATA_PROCESSING`, warning), `AutoCompatDiscovery` (`COMPATIBILITY`), rejected `NourishedRegisterEvent` registrations (`REGISTRY`, each rejection in the context), malformed synced `deficiency` config (`NETWORK_SYNC`, warning) and missing bundled nutrient definitions (`DATA_LOADING`). The existing log lines are unchanged.
 - `HudEditTarget` (682 → ~470 lines) split up: the Nutrient HUD's content drags (Move Text/Icons/Bars/All and Move Nutrient) moved to `HudContentMove`, and its row scrolling to the public `HudRowScroll` (`NourishedHUD`/`NutrientPanelContainer` now call `HudRowScroll#scrolledKeys`/`#drawScrollIndicator`). The content drags still sit outside `ModuleEditHost`, which has no hook yet for this HUD's own text offset. `HudEditTabs` now only stacks the Nutrient HUD's tab.
 - Nothing in Nourished uses `DraggableResizable` directly any more: every draggable box goes through `ModuleEditHost`.
 
@@ -83,7 +92,6 @@
 - Guide book entries for Legendary Survival Overhaul, Peak Stamina and Spice of Life: Onion. The compat Overview's mod list now names Farm & Charm, Herbs & Harvest and Butchery instead.
 - Standalone Calorie History HUD (`CalorieHudScreen`) and Activity Log HUD (`ActivityLogHudPanel`), their C/K edit keybinds (`key.nourished.editCalorieHud`/`editActivityLogHud`), Hotkeys entries, edit-all-HUDs registrations, `calorie_hud`/`activity_log_hud` color pairs and `calorie_hud.accent`/`activity_log_hud.accent` color keys. Their 14 client config options (`enableCalorieHistoryHud`, `enableActivityLogHud`, `calorieHud*`, `activityLogHud*`) and Cloth "HUD" sub-categories are gone; old values are stripped from `nourished-client.toml` on load. Dead lang keys removed from `en_us`/`zh_cn`.
 
-## [0.2.7-beta.4] - 2026-11-15
 ## [ 0.2.7-beta.3 ] - 2026-11-07
 
 ### Added
