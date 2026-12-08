@@ -1,5 +1,6 @@
 package dev.maire.nourished.core.nutrition;
 
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
 import dev.maire.nourished.config.NourishedConfigPaths;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -104,6 +105,7 @@ public final class DiminishingReturnsOverrideRegistry {
             }
         } catch (IOException e) {
             Nourished.LOGGER.error("[DiminishingReturnsOverrideRegistry] Failed to load no_diminishing_returns.json", e);
+            NourishedDiagnostics.configFile("DiminishingReturnsOverrideRegistry", "no_diminishing_returns.json", "load", e);
             INSTANCE.reset();
             INSTANCE.freeze();
         }
@@ -123,6 +125,7 @@ public final class DiminishingReturnsOverrideRegistry {
             Nourished.LOGGER.info("[DiminishingReturnsOverrideRegistry] Saved no_diminishing_returns.json");
         } catch (IOException e) {
             Nourished.LOGGER.error("[DiminishingReturnsOverrideRegistry] Failed to save no_diminishing_returns.json", e);
+            NourishedDiagnostics.configFile("DiminishingReturnsOverrideRegistry", "no_diminishing_returns.json", "save", e);
         }
     }
 
@@ -134,6 +137,7 @@ public final class DiminishingReturnsOverrideRegistry {
             } catch (RuntimeException e) {
                 Nourished.LOGGER.error("[DiminishingReturnsOverrideRegistry] no_diminishing_returns.json failed to parse "
                         + "(check for trailing commas / invalid JSON); keeping previously loaded state", e);
+                NourishedDiagnostics.configFile("DiminishingReturnsOverrideRegistry", "no_diminishing_returns.json", "parse", e);
                 throw e;
             }
             INSTANCE.reset();

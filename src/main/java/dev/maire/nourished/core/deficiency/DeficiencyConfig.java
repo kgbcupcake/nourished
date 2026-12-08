@@ -1,5 +1,8 @@
 package dev.maire.nourished.core.deficiency;
 
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
+import dev.marie.framework.diagnostics.api.FailureCategory;
+import dev.marie.framework.diagnostics.api.Severity;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -58,6 +61,7 @@ public final class DeficiencyConfig {
             }
         } catch (Exception e) {
             Nourished.LOGGER.error("[DeficiencyConfig] Failed to load deficiency.json, using defaults", e);
+            NourishedDiagnostics.configFile("DeficiencyConfig", "deficiency.json", "load", e);
             apply(DeficiencySettings.defaultJson());
         }
         writeReadmeIfAbsent();
@@ -73,6 +77,7 @@ public final class DeficiencyConfig {
             write(file());
         } catch (IOException e) {
             Nourished.LOGGER.error("[DeficiencyConfig] Failed to save deficiency.json", e);
+            NourishedDiagnostics.configFile("DeficiencyConfig", "deficiency.json", "save", e);
         }
     }
 
@@ -139,6 +144,11 @@ public final class DeficiencyConfig {
             if (root != null) apply(root);
         } catch (Exception e) {
             Nourished.LOGGER.warn("[DeficiencyConfig] Ignoring malformed synced config", e);
+            NourishedDiagnostics.report(e, f -> f
+                    .component("DeficiencyConfig")
+                    .subsystem("network")
+                    .category(FailureCategory.NETWORK_SYNC)
+                    .severity(Severity.WARNING));
         }
     }
 }

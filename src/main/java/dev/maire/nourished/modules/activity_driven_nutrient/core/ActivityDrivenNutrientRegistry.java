@@ -1,5 +1,6 @@
 package dev.maire.nourished.modules.activity_driven_nutrient.core;
 
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
 import dev.maire.nourished.config.NourishedConfigPaths;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -278,6 +279,7 @@ public final class ActivityDrivenNutrientRegistry {
             Nourished.LOGGER.info("[ActivityDrivenNutrientRegistry] Loaded activity_config.json");
         } catch (IOException e) {
             Nourished.LOGGER.error("[ActivityDrivenNutrientRegistry] Failed to load activity_config.json, using defaults", e);
+            NourishedDiagnostics.configFile("ActivityDrivenNutrientRegistry", "activity_config.json", "load", e);
             resetToDefaults();
         }
 
@@ -319,6 +321,7 @@ public final class ActivityDrivenNutrientRegistry {
             Nourished.LOGGER.info("[ActivityDrivenNutrientRegistry] Saved activity_config.json");
         } catch (IOException e) {
             Nourished.LOGGER.error("[ActivityDrivenNutrientRegistry] Failed to save activity_config.json", e);
+            NourishedDiagnostics.configFile("ActivityDrivenNutrientRegistry", "activity_config.json", "save", e);
         }
     }
 

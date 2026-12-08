@@ -1,5 +1,6 @@
 package dev.maire.nourished.core.nutrition;
 
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
 import dev.maire.nourished.config.NourishedConfigPaths;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -108,6 +109,7 @@ public final class NoCaloriesOverrideRegistry {
             }
         } catch (IOException e) {
             Nourished.LOGGER.error("[NoCaloriesOverrideRegistry] Failed to load no_calories.json", e);
+            NourishedDiagnostics.configFile("NoCaloriesOverrideRegistry", "no_calories.json", "load", e);
             INSTANCE.reset();
             INSTANCE.freeze();
         }
@@ -127,6 +129,7 @@ public final class NoCaloriesOverrideRegistry {
             Nourished.LOGGER.info("[NoCaloriesOverrideRegistry] Saved no_calories.json");
         } catch (IOException e) {
             Nourished.LOGGER.error("[NoCaloriesOverrideRegistry] Failed to save no_calories.json", e);
+            NourishedDiagnostics.configFile("NoCaloriesOverrideRegistry", "no_calories.json", "save", e);
         }
     }
 
@@ -138,6 +141,7 @@ public final class NoCaloriesOverrideRegistry {
             } catch (RuntimeException e) {
                 Nourished.LOGGER.error("[NoCaloriesOverrideRegistry] no_calories.json failed to parse "
                         + "(check for trailing commas / invalid JSON); keeping previously loaded state", e);
+                NourishedDiagnostics.configFile("NoCaloriesOverrideRegistry", "no_calories.json", "parse", e);
                 throw e;
             }
             INSTANCE.reset();

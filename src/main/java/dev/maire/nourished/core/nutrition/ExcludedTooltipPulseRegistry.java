@@ -1,5 +1,6 @@
 package dev.maire.nourished.core.nutrition;
 
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
 import dev.maire.nourished.config.NourishedConfigPaths;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -101,6 +102,7 @@ public final class ExcludedTooltipPulseRegistry {
             }
         } catch (IOException e) {
             Nourished.LOGGER.error("[ExcludedTooltipPulseRegistry] Failed to load excluded_tooltip_pulse.json", e);
+            NourishedDiagnostics.configFile("ExcludedTooltipPulseRegistry", "excluded_tooltip_pulse.json", "load", e);
             INSTANCE.reset();
             INSTANCE.freeze();
         }
@@ -119,6 +121,7 @@ public final class ExcludedTooltipPulseRegistry {
             Nourished.LOGGER.info("[ExcludedTooltipPulseRegistry] Saved excluded_tooltip_pulse.json");
         } catch (IOException e) {
             Nourished.LOGGER.error("[ExcludedTooltipPulseRegistry] Failed to save excluded_tooltip_pulse.json", e);
+            NourishedDiagnostics.configFile("ExcludedTooltipPulseRegistry", "excluded_tooltip_pulse.json", "save", e);
         }
     }
 
@@ -130,6 +133,7 @@ public final class ExcludedTooltipPulseRegistry {
             } catch (RuntimeException e) {
                 Nourished.LOGGER.error("[ExcludedTooltipPulseRegistry] excluded_tooltip_pulse.json failed to parse "
                         + "(check for trailing commas / invalid JSON); keeping previously loaded state", e);
+                NourishedDiagnostics.configFile("ExcludedTooltipPulseRegistry", "excluded_tooltip_pulse.json", "parse", e);
                 throw e;
             }
             INSTANCE.reset();

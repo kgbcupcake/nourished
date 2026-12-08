@@ -1,6 +1,7 @@
 package dev.maire.nourished.core.context;
 
 import dev.maire.nourished.core.micro.MicroProfileResolver;
+import dev.marie.cache.api.CacheAPI;
 import dev.marie.framework.api.ApiStatus;
 import dev.marie.framework.client.config.state.MarieClientCache;
 import dev.marie.framework.config.FeatureFlagCache;
@@ -132,6 +133,8 @@ public final class NourishedContextBuilder {
                 .onReloadBroadcast(NourishedReloadHelper::reregisterAndBroadcast)
                 .postValueModifierHook(NourishedKubeIntegration::fireNutrientModifier)
                 .onCacheInvalidated(() -> {
+                    // Runs before the rescan; without this the persistent cache hands back the old results.
+                    CacheAPI.invalidateAll();
                     FoodFamilyResolver.clearCache();
                     RuntimeResolver.getInstance().invalidateCache();
                     RawFoodClassifier.invalidate();

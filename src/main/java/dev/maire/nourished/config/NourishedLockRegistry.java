@@ -1,5 +1,6 @@
 package dev.maire.nourished.config;
 
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonArray;
@@ -88,6 +89,7 @@ public final class NourishedLockRegistry {
                     LOCKED.size(), SERVER_ONLY.size());
         } catch (IOException e) {
             Nourished.LOGGER.error("[NourishedLockRegistry] Failed to load locks.json", e);
+            NourishedDiagnostics.configFile("NourishedLockRegistry", "locks.json", "load", e);
             LOCKED.reset();
             SERVER_ONLY.reset();
             LOCKED.freeze();

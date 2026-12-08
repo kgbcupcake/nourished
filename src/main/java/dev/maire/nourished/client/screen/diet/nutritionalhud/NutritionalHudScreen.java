@@ -207,14 +207,14 @@ public final class NutritionalHudScreen extends Screen {
     }
 
     private void renderWindows(GuiGraphicsRenderContext context, Bounds screen, int mx, int my) {
-        Bounds window = hub.panelBounds();
+        Bounds window = HubLiveBounds.of(hub);
         if (window.height() > COLLAPSED_MAX_HEIGHT) {
             MarieModuleSettings.drawBoxGlow(context, DietScreenPersistence.get(), DietSettings.PANEL_ID,
                     window.x(), window.y(), window.width(), window.height());
         }
         hub.render(context, screen);
         if (editorOpen) {
-            Bounds editorWindow = editor.panelBounds();
+            Bounds editorWindow = HubLiveBounds.of(editor);
             MarieModuleSettings.drawBoxGlow(context, DietScreenPersistence.get(), DietOptionsPanel.EDITOR_ID,
                     editorWindow.x(), editorWindow.y(), editorWindow.width(), editorWindow.height());
             editor.render(context, screen);

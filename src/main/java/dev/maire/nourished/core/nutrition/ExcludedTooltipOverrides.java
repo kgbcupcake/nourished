@@ -1,5 +1,6 @@
 package dev.maire.nourished.core.nutrition;
 
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
 import dev.maire.nourished.config.NourishedConfigPaths;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -126,6 +127,7 @@ public final class ExcludedTooltipOverrides {
             }
         } catch (IOException e) {
             Nourished.LOGGER.error("[ExcludedTooltipOverrides] Failed to write {}", file, e);
+            NourishedDiagnostics.configFile("ExcludedTooltipOverrides", file, "save", e);
         }
     }
 

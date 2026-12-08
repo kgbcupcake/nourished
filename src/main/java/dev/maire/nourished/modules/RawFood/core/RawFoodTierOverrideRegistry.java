@@ -1,5 +1,6 @@
 package dev.maire.nourished.modules.RawFood.core;
 
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
 import dev.maire.nourished.config.NourishedConfigPaths;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -104,6 +105,7 @@ public final class RawFoodTierOverrideRegistry {
             }
         } catch (IOException e) {
             Nourished.LOGGER.error("[RawFoodTierOverrideRegistry] Failed to load raw_food_tier_overrides.json", e);
+            NourishedDiagnostics.configFile("RawFoodTierOverrideRegistry", "raw_food_tier_overrides.json", "load", e);
             INSTANCE.reset();
             INSTANCE.freeze();
         }
@@ -123,6 +125,7 @@ public final class RawFoodTierOverrideRegistry {
             Nourished.LOGGER.info("[RawFoodTierOverrideRegistry] Saved raw_food_tier_overrides.json");
         } catch (IOException e) {
             Nourished.LOGGER.error("[RawFoodTierOverrideRegistry] Failed to save raw_food_tier_overrides.json", e);
+            NourishedDiagnostics.configFile("RawFoodTierOverrideRegistry", "raw_food_tier_overrides.json", "save", e);
         }
     }
 
@@ -134,6 +137,7 @@ public final class RawFoodTierOverrideRegistry {
             } catch (RuntimeException e) {
                 Nourished.LOGGER.error("[RawFoodTierOverrideRegistry] raw_food_tier_overrides.json failed to parse "
                         + "(check for trailing commas / invalid JSON); keeping previously loaded state", e);
+                NourishedDiagnostics.configFile("RawFoodTierOverrideRegistry", "raw_food_tier_overrides.json", "parse", e);
                 throw e;
             }
             INSTANCE.reset();

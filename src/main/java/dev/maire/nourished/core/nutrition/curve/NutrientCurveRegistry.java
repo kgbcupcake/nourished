@@ -1,5 +1,6 @@
 package dev.maire.nourished.core.nutrition.curve;
 
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
 import dev.maire.nourished.config.NourishedConfigPaths;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -187,6 +188,7 @@ public final class NutrientCurveRegistry {
             Nourished.LOGGER.info("[NutrientCurveRegistry] Loaded {} curve overrides from config folder", INSTANCE.size());
         } catch (IOException e) {
             Nourished.LOGGER.error("[NutrientCurveRegistry] Failed to load nutrient_curves.json, using preset defaults", e);
+            NourishedDiagnostics.configFile("NutrientCurveRegistry", "nutrient_curves.json", "load", e);
             INSTANCE.reset();
             INSTANCE.freeze();
         }
@@ -248,6 +250,7 @@ public final class NutrientCurveRegistry {
             Nourished.LOGGER.info("[NutrientCurveRegistry] Saved nutrient_curves.json");
         } catch (IOException e) {
             Nourished.LOGGER.error("[NutrientCurveRegistry] Failed to save nutrient_curves.json", e);
+            NourishedDiagnostics.configFile("NutrientCurveRegistry", "nutrient_curves.json", "save", e);
         }
     }
 

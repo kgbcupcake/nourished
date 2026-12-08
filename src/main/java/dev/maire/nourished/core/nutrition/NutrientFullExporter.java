@@ -1,5 +1,6 @@
 package dev.maire.nourished.core.nutrition;
 
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
 import dev.maire.nourished.config.NourishedConfigPaths;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -92,6 +93,7 @@ public final class NutrientFullExporter {
             return new Result(true, written, exportDir, null);
         } catch (IOException ex) {
             Nourished.LOGGER.error("[NutrientFullExporter] Full export failed", ex);
+            NourishedDiagnostics.exportFile("NutrientFullExporter", exportDir, ex);
             return new Result(false, 0, exportDir, ex);
         }
     }

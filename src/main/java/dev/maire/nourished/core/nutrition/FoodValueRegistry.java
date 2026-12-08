@@ -1,5 +1,6 @@
 package dev.maire.nourished.core.nutrition;
 
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
 import dev.maire.nourished.config.NourishedConfigPaths;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -114,6 +115,7 @@ public class FoodValueRegistry {
             Nourished.LOGGER.info("[FoodValueRegistry] Loaded {} categories from config folder", INSTANCE.size());
         } catch (IOException e) {
             Nourished.LOGGER.error("[FoodValueRegistry] Failed to load food_values.json, using built-in defaults", e);
+            NourishedDiagnostics.configFile("FoodValueRegistry", "food_values.json", "load", e);
             loadDefaults();
         }
 
@@ -213,6 +215,7 @@ public class FoodValueRegistry {
             Nourished.LOGGER.info("[FoodValueRegistry] Saved food_values.json");
         } catch (IOException e) {
             Nourished.LOGGER.error("[FoodValueRegistry] Failed to save food_values.json", e);
+            NourishedDiagnostics.configFile("FoodValueRegistry", "food_values.json", "save", e);
         }
     }
 

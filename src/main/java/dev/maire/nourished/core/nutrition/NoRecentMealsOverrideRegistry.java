@@ -1,5 +1,6 @@
 package dev.maire.nourished.core.nutrition;
 
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
 import dev.maire.nourished.config.NourishedConfigPaths;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -101,6 +102,7 @@ public final class NoRecentMealsOverrideRegistry {
             }
         } catch (IOException e) {
             Nourished.LOGGER.error("[NoRecentMealsOverrideRegistry] Failed to load no_recent_meals.json", e);
+            NourishedDiagnostics.configFile("NoRecentMealsOverrideRegistry", "no_recent_meals.json", "load", e);
             INSTANCE.reset();
             INSTANCE.freeze();
         }
@@ -120,6 +122,7 @@ public final class NoRecentMealsOverrideRegistry {
             Nourished.LOGGER.info("[NoRecentMealsOverrideRegistry] Saved no_recent_meals.json");
         } catch (IOException e) {
             Nourished.LOGGER.error("[NoRecentMealsOverrideRegistry] Failed to save no_recent_meals.json", e);
+            NourishedDiagnostics.configFile("NoRecentMealsOverrideRegistry", "no_recent_meals.json", "save", e);
         }
     }
 
@@ -131,6 +134,7 @@ public final class NoRecentMealsOverrideRegistry {
             } catch (RuntimeException e) {
                 Nourished.LOGGER.error("[NoRecentMealsOverrideRegistry] no_recent_meals.json failed to parse "
                         + "(check for trailing commas / invalid JSON); keeping previously loaded state", e);
+                NourishedDiagnostics.configFile("NoRecentMealsOverrideRegistry", "no_recent_meals.json", "parse", e);
                 throw e;
             }
             INSTANCE.reset();
