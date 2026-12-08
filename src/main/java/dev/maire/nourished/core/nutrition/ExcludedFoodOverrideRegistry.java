@@ -1,5 +1,6 @@
 package dev.maire.nourished.core.nutrition;
 
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
 import dev.maire.nourished.config.NourishedConfigPaths;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -119,6 +120,7 @@ public final class ExcludedFoodOverrideRegistry {
             }
         } catch (IOException e) {
             Nourished.LOGGER.error("[ExcludedFoodOverrideRegistry] Failed to load excluded_foods.json", e);
+            NourishedDiagnostics.configFile("ExcludedFoodOverrideRegistry", "excluded_foods.json", "load", e);
             INSTANCE.reset();
             INSTANCE.freeze();
         }
@@ -138,6 +140,7 @@ public final class ExcludedFoodOverrideRegistry {
             Nourished.LOGGER.info("[ExcludedFoodOverrideRegistry] Saved excluded_foods.json");
         } catch (IOException e) {
             Nourished.LOGGER.error("[ExcludedFoodOverrideRegistry] Failed to save excluded_foods.json", e);
+            NourishedDiagnostics.configFile("ExcludedFoodOverrideRegistry", "excluded_foods.json", "save", e);
         }
     }
 
@@ -149,6 +152,7 @@ public final class ExcludedFoodOverrideRegistry {
             } catch (RuntimeException e) {
                 Nourished.LOGGER.error("[ExcludedFoodOverrideRegistry] excluded_foods.json failed to parse "
                         + "(check for trailing commas / invalid JSON); keeping previously loaded state", e);
+                NourishedDiagnostics.configFile("ExcludedFoodOverrideRegistry", "excluded_foods.json", "parse", e);
                 throw e;
             }
             INSTANCE.reset();

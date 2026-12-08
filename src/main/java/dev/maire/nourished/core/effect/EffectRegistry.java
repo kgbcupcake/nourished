@@ -1,5 +1,6 @@
 package dev.maire.nourished.core.effect;
 
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
 import dev.maire.nourished.config.NourishedConfigPaths;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -177,6 +178,7 @@ public class EffectRegistry {
             Nourished.LOGGER.info("[EffectRegistry] Loaded {} effects from {}", INSTANCE.size(), file);
         } catch (IOException e) {
             Nourished.LOGGER.error("[EffectRegistry] Failed to load effects.json, using built-in defaults", e);
+            NourishedDiagnostics.configFile("EffectRegistry", "effects.json", "load", e);
             loadDefaults();
         }
 
@@ -244,6 +246,7 @@ public class EffectRegistry {
             Nourished.LOGGER.info("[EffectRegistry] Saved {} effects to {}", arr.size(), file);
         } catch (IOException e) {
             Nourished.LOGGER.error("[EffectRegistry] Failed to save effects.json", e);
+            NourishedDiagnostics.configFile("EffectRegistry", "effects.json", "save", e);
         }
     }
 

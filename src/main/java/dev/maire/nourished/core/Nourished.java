@@ -16,6 +16,8 @@ import dev.marie.framework.data.MarieDataManager;
 import dev.maire.nourished.api.impl.RegistrationPhase;
 import dev.maire.nourished.core.book.NourishedBookItems;
 import dev.maire.nourished.core.datapack.NourishedDatapackCallbacks;
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
+import dev.marie.framework.diagnostics.api.FailureCategory;
 import dev.marie.framework.registry.MarieApiRegistries;
 import dev.marie.framework.registry.RegistryLifecycleManager;
 import dev.maire.nourished.core.context.NourishedContextBuilder;
@@ -96,6 +98,8 @@ public class Nourished {
     public static final Logger LOGGER = LogUtils.getLogger();
 
     public Nourished(IEventBus modEventBus, ModContainer modContainer) {
+        // first, so crashes anywhere below are attributed to Nourished
+        NourishedDiagnostics.register();
         NourishedConfigLayoutMigration.run();
         // Per-nutrient TOML sections are keyed off NutrientRegistry; load before building the spec.
         NutrientRegistry.loadDefinitions();
@@ -201,6 +205,10 @@ public class Nourished {
                     AutoCompatDiscovery.discover();
                 } catch (Exception e) {
                     LOGGER.error("[Nourished] AutoCompatDiscovery failed.", e);
+                    NourishedDiagnostics.report(e, f -> f
+                            .component("AutoCompatDiscovery")
+                            .subsystem("compat")
+                            .category(FailureCategory.COMPATIBILITY));
                 }
                 MarieApiRegistries.freezeValueTrackingOnlyRegistriesAfterCommonSetup();
                 MarieAPIState.close();

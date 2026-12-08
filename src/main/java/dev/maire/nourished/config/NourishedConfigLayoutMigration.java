@@ -1,5 +1,6 @@
 package dev.maire.nourished.config;
 
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
 import dev.maire.nourished.core.Nourished;
 
 import java.io.IOException;
@@ -62,6 +63,7 @@ public final class NourishedConfigLayoutMigration {
             Nourished.LOGGER.info("[ConfigLayout] Moved {} -> {}", relative(from), relative(to));
         } catch (IOException e) {
             Nourished.LOGGER.error("[ConfigLayout] Failed to move {} -> {}", from, to, e);
+            NourishedDiagnostics.configFile("ConfigLayout", relative(from) + " -> " + relative(to), "move", e);
         }
     }
 
@@ -79,6 +81,7 @@ public final class NourishedConfigLayoutMigration {
             }
         } catch (IOException e) {
             Nourished.LOGGER.error("[ConfigLayout] Failed to clean up {}", dir, e);
+            NourishedDiagnostics.configFile("ConfigLayout", relative(dir), "clean up", e);
         }
     }
 

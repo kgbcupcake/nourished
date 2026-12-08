@@ -1,5 +1,7 @@
 package dev.maire.nourished.api.impl;
 
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
+import dev.marie.framework.diagnostics.api.FailureCategory;
 import dev.maire.nourished.api.NourishedAPI;
 import dev.maire.nourished.api.event.NourishedRegisterEvent;
 import dev.maire.nourished.api.impl.RegistrationBatch.Entry;
@@ -77,6 +79,12 @@ public final class RegistrationPhase {
         if (!errors.isEmpty()) {
             Nourished.LOGGER.error("[Nourished] NourishedRegisterEvent rejected {} registration(s):", errors.size());
             errors.forEach(msg -> Nourished.LOGGER.error("[Nourished]   {}", msg));
+            NourishedDiagnostics.report("NourishedRegisterEvent rejected " + errors.size() + " registration(s)", f -> {
+                f.component("RegistrationPhase").subsystem("api").category(FailureCategory.REGISTRY);
+                for (int i = 0; i < errors.size(); i++) {
+                    f.context("rejected." + i, errors.get(i));
+                }
+            });
         }
         return nutrientsAdded;
     }

@@ -1,5 +1,6 @@
 package dev.maire.nourished.core.nutrition;
 
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
 import dev.maire.nourished.config.NourishedConfigPaths;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -162,6 +163,7 @@ public class FoodOverrideRegistry {
             Nourished.LOGGER.info("[FoodOverrideRegistry] Loaded {} overrides from config folder", INSTANCE.size());
         } catch (IOException e) {
             Nourished.LOGGER.error("[FoodOverrideRegistry] Failed to load food_overrides.json", e);
+            NourishedDiagnostics.configFile("FoodOverrideRegistry", "food_overrides.json", "load", e);
             INSTANCE.reset();
             INSTANCE.freeze();
         }
@@ -205,6 +207,7 @@ public class FoodOverrideRegistry {
         } catch (RuntimeException e) {
             Nourished.LOGGER.error("[FoodOverrideRegistry] food_overrides.json failed to parse "
                     + "(check for trailing commas / invalid JSON); keeping previously loaded overrides", e);
+            NourishedDiagnostics.configFile("FoodOverrideRegistry", "food_overrides.json", "parse", e);
             throw e;
         }
         INSTANCE.reset();
@@ -252,6 +255,7 @@ public class FoodOverrideRegistry {
             Nourished.LOGGER.info("[FoodOverrideRegistry] Saved food_overrides.json");
         } catch (IOException e) {
             Nourished.LOGGER.error("[FoodOverrideRegistry] Failed to save food_overrides.json", e);
+            NourishedDiagnostics.configFile("FoodOverrideRegistry", "food_overrides.json", "save", e);
         }
     }
 

@@ -1,5 +1,6 @@
 package dev.maire.nourished.core.nutrition;
 
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
 import dev.maire.nourished.config.NourishedConfigPaths;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -102,6 +103,7 @@ public final class SilentEatOverrideRegistry {
             }
         } catch (IOException e) {
             Nourished.LOGGER.error("[SilentEatOverrideRegistry] Failed to load silent_eat.json", e);
+            NourishedDiagnostics.configFile("SilentEatOverrideRegistry", "silent_eat.json", "load", e);
             INSTANCE.reset();
             INSTANCE.freeze();
         }
@@ -121,6 +123,7 @@ public final class SilentEatOverrideRegistry {
             Nourished.LOGGER.info("[SilentEatOverrideRegistry] Saved silent_eat.json");
         } catch (IOException e) {
             Nourished.LOGGER.error("[SilentEatOverrideRegistry] Failed to save silent_eat.json", e);
+            NourishedDiagnostics.configFile("SilentEatOverrideRegistry", "silent_eat.json", "save", e);
         }
     }
 
@@ -132,6 +135,7 @@ public final class SilentEatOverrideRegistry {
             } catch (RuntimeException e) {
                 Nourished.LOGGER.error("[SilentEatOverrideRegistry] silent_eat.json failed to parse "
                         + "(check for trailing commas / invalid JSON); keeping previously loaded state", e);
+                NourishedDiagnostics.configFile("SilentEatOverrideRegistry", "silent_eat.json", "parse", e);
                 throw e;
             }
             INSTANCE.reset();

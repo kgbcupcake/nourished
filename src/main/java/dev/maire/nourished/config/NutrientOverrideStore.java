@@ -1,5 +1,6 @@
 package dev.maire.nourished.config;
 
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
@@ -89,6 +90,7 @@ public final class NutrientOverrideStore {
             Files.writeString(file(), GSON.toJson(root));
         } catch (IOException e) {
             Nourished.LOGGER.error("[NutrientOverrideStore] Failed to write {}", file(), e);
+            NourishedDiagnostics.configFile("NutrientOverrideStore", file(), "save", e);
         }
     }
 
@@ -139,6 +141,7 @@ public final class NutrientOverrideStore {
             }
         } catch (Exception e) {
             Nourished.LOGGER.error("[NutrientOverrideStore] Failed to read {}, ignoring it", file, e);
+            NourishedDiagnostics.configFile("NutrientOverrideStore", file, "load", e);
         }
     }
 }

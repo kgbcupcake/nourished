@@ -1,5 +1,6 @@
 package dev.maire.nourished.config;
 
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -57,6 +58,7 @@ public final class NourishedPresetRegistry {
             }
         } catch (IOException e) {
             Nourished.LOGGER.error("[NourishedPresetRegistry] Failed to ensure built-in presets", e);
+            NourishedDiagnostics.configFile("NourishedPresetRegistry", "presets/", "write built-ins", e);
         }
     }
 
@@ -84,6 +86,7 @@ public final class NourishedPresetRegistry {
                     });
         } catch (IOException e) {
             Nourished.LOGGER.error("[NourishedPresetRegistry] Failed to list presets", e);
+            NourishedDiagnostics.configFile("NourishedPresetRegistry", "presets/", "list", e);
         }
         out.sort(Comparator
                 .comparing((PresetRegistry.ParsedPreset p) -> p.locked())

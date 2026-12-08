@@ -1,5 +1,6 @@
 package dev.maire.nourished.core.tagaudit;
 
+import dev.maire.nourished.core.diagnostics.NourishedDiagnostics;
 import dev.maire.nourished.config.NourishedConfigPaths;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -75,6 +76,7 @@ public final class NourishedTagAuditReportWriter {
             return file;
         } catch (IOException e) {
             Nourished.LOGGER.error("[NourishedTagAuditReportWriter] Failed to write tag audit report", e);
+            NourishedDiagnostics.exportFile("NourishedTagAuditReportWriter", "tag audit report", e);
             return null;
         }
     }
